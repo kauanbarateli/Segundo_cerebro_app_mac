@@ -5,11 +5,17 @@ import ShellKit
 /// janela fechada, e então a reabrem.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var mainWindowController: MainWindowController?
+    private let appearance = AppearanceModel()
+    private var settings: SettingsPresenter?
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        settings = SettingsPresenter(model: appearance)
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
         MainMenu.install()
-        let controller = MainWindowController(origin: AppConfiguration.webOrigin())
+        let controller = MainWindowController(origin: AppConfiguration.webOrigin(), appearance: appearance)
         controller.showWindow(nil)
         mainWindowController = controller
         NSApp.activate()
@@ -35,8 +41,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     // MARK: - Menu do app
 
-    /// Ponto de extensão (T04): abre a janela de Ajustes. Vazio até lá.
-    @objc func showSettings(_ sender: Any?) {}
+    @objc func showSettings(_ sender: Any?) {
+        settings?.open()
+    }
 
     @objc func openAccountSettings(_ sender: Any?) {
         mainWindowController?.navigate(path: "/configuracoes")
