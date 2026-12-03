@@ -17,6 +17,9 @@ final class MainWindowController: NSWindowController {
     private let loadingIndicator = LoadingIndicator()
     private let statusView = PageStatusView()
     private lazy var findBar = FindBarView(webView: webView)
+    /// Barra integrada e Vidro (Contrato de apresentação).
+    let presentation: WindowPresentation
+    private var findBarTop: NSLayoutConstraint?
     private var observations: [NSKeyValueObservation] = []
 
     // Estado de navegação, escrito pelos delegates.
@@ -39,7 +42,7 @@ final class MainWindowController: NSWindowController {
     var isLeavingClientRoute = false
     var reloadOnActivation = false
 
-    init(origin: WebOrigin) {
+    init(origin: WebOrigin, appearance: AppearanceModel) {
         self.origin = origin
         policy = NavigationPolicy(origin: origin, build: AppConfiguration.buildFlavor)
         webView = WebViewFactory.makeWebView(appVersion: AppConfiguration.version())
@@ -56,6 +59,7 @@ final class MainWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.collectionBehavior = [.fullScreenPrimary]
+        presentation = WindowPresentation(window: window, webView: webView, origin: origin, appearance: appearance)
         super.init(window: window)
 
         installViews()
@@ -71,6 +75,8 @@ final class MainWindowController: NSWindowController {
         webView.uiDelegate = self
         webView.pageZoom = savedZoom
         observeWebView()
+        presentation.onBandHeightChange = { [weak self] height in self?.findBarTop?.constant = height + 12 }
+        presentation.start()
 
         load(origin.url)
     }
@@ -97,16 +103,22 @@ final class MainWindowController: NSWindowController {
                 view.bottomAnchor.constraint(equalTo: rootView.bottomAnchor),
             ])
         }
+        let findTop = findBar.topAnchor.constraint(equalTo: rootView.topAnchor, constant: 12)
+        findBarTop = findTop
         NSLayoutConstraint.activate([
-            findBar.topAnchor.constraint(equalTo: rootView.topAnchor, constant: 12),
+            findTop,
             findBar.trailingAnchor.constraint(equalTo: rootView.trailingAnchor, constant: -12),
         ])
+        presentation.install(in: rootView)
     }
 
     private func observeWebView() {
         observations = [
             webView.observe(\.url) { [weak self] _, _ in
-                MainActor.assumeIsolated { self?.urlDidChange() }
+                MainActor.assumeIsolated {
+                    self?.presentation.pageURLDidChange()
+                    self?.urlDidChange()
+                }
             },
             webView.observe(\.isLoading) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.updateLoading() }
@@ -171,6 +183,8 @@ final class MainWindowController: NSWindowController {
         let zoom = PageZoom.clamped(value)
         webView.pageZoom = zoom
         UserDefaults.standard.set(zoom, forKey: Self.zoomDefaultsKey)
+        // A altura da faixa é informada em px de CSS, que mudam com o zoom.
+        presentation.zoomDidChange()
     }
 
     private var savedZoom: Double {
@@ -255,6 +269,7 @@ final class MainWindowController: NSWindowController {
         rememberSitePage(webView.url)
         hasContent = true
         hideFailure()
+        presentation.documentDidCommit()
     }
 
     func webContentDidTerminate() {
@@ -264,10 +279,8 @@ final class MainWindowController: NSWindowController {
         showFailure(.processTerminated, retry: target)
     }
 
-    // MARK: - Pontos de extensão (T04)
-
-    /// Fim da carga de um documento principal. T04 lê aqui o `meta` do Contrato de apresentação
-    /// (só leitura) e decide entre barra integrada e barra padrão. O Vidro entra em `rootView`,
-    /// abaixo de `webView`; estilo da janela e `contentView` são montados em `init`.
-    func mainDocumentDidFinish() {}
+    /// Fim da carga de um documento principal: lê o Contrato de apresentação da página.
+    func mainDocumentDidFinish() {
+        presentation.documentDidFinish()
+    }
 }
