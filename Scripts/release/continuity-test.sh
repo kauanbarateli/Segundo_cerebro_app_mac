@@ -26,6 +26,7 @@ limpa() {
   pkill -f "$INSTALADO/Contents/MacOS/" 2>/dev/null || true
   [ -n "$SERVIDOR" ] && { kill "$SERVIDOR"; wait "$SERVIDOR"; } 2>/dev/null || true
   [ -d "$INSTALADO" ] && "$LSREGISTER" -u "$INSTALADO" 2>/dev/null || true
+  /usr/bin/find "$PASTA" -maxdepth 8 -name "*.app" -type d -prune -exec /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u {} \; 2>/dev/null || true
   rm -rf "$PASTA"
   # Só o container deste identificador de teste. O macOS pode proteger a pasta.
   if [ -d "$CONTAINER" ]; then

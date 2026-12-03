@@ -12,7 +12,9 @@ erro() { echo "RECUSADO: $1" >&2; exit 1; }
 ok() { echo "  ok  $1"; }
 
 PASTA="$(mktemp -d "${TMPDIR:-/tmp}/sc-verify.XXXXXX")"
-trap 'rm -rf "$PASTA"' EXIT
+# Desregistra do Launchpad/Spotlight os apps temporários antes de apagar a pasta.
+desregistra() { /usr/bin/find "$1" -maxdepth 8 -name "*.app" -type d -prune -exec /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u {} \; 2>/dev/null || true; }
+trap 'desregistra "$PASTA"; rm -rf "$PASTA"' EXIT
 /usr/bin/ditto -x -k "$ZIP" "$PASTA/baixado"
 [ "$(ls -A "$PASTA/baixado")" = "SegundoCerebro.app" ] || erro "o zip deve ter só SegundoCerebro.app"
 APP="$PASTA/baixado/SegundoCerebro.app"

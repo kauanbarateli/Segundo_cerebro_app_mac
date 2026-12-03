@@ -23,7 +23,9 @@ ferramenta() { /usr/bin/python3 -I "$AQUI/release-tool.py" "$@"; }
 [ -d "$RAIZ/App/SegundoCerebro.xcodeproj" ] || erro "falta o projeto; rode make project"
 
 PALCO="$(mktemp -d "${TMPDIR:-/tmp}/sc-release.XXXXXX")"
-trap 'rm -rf "$PALCO"' EXIT
+# Desregistra do Launchpad/Spotlight os apps temporários antes de apagar a pasta.
+desregistra() { /usr/bin/find "$1" -maxdepth 8 -name "*.app" -type d -prune -exec /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u {} \; 2>/dev/null || true; }
+trap 'desregistra "$PALCO"; rm -rf "$PALCO"' EXIT
 
 # --- build limpo, sem herdar o Signing.local.xcconfig --------------------------------------------
 mkdir -p "$DERIVADOS"

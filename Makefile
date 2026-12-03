@@ -46,7 +46,8 @@ test-kit: ## Testes do pacote ShellKit (política de navegação e regras puras)
 signing: ## Gera App/Signing.local.xcconfig com o seu Personal Team (fora do git)
 	App/Scripts/gen-signing.sh
 
-clean: ## Apaga o build e o projeto gerado
+clean: ## Apaga o build e o projeto gerado (e tira as cópias do Launchpad)
+	@[ -d build ] && /usr/bin/find build -maxdepth 8 -name "*.app" -type d -prune -exec /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u {} \; 2>/dev/null || true
 	rm -rf build App/SegundoCerebro.xcodeproj App/Generated $(KIT)/.build
 
 # Alvos extras de cada frente (release, ícone etc.) ficam em mk/*.mk.

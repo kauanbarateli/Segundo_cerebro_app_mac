@@ -68,7 +68,7 @@ Ordem de entrega: T01/T02/T03 em paralelo → T04/T05 → validação integrada 
 | T01–T05 | Integrados na `main` deste repo (`0196fb0`): 103 testes, builds Debug/Release e `make test-release` verdes |
 | T02 (site) | Integrado na `main` do repo web (`61a4f73d`), **sem deploy**; o deploy de produção é do mantenedor |
 | Validação integrada | App Debug real (sandbox) contra o site da `main` web em modo demo: contrato v1 lido, barra integrada e Vidro aplicados |
-| Release 0.1.0 | Gerada localmente em `dist/` a partir de `0196fb0` (tag `v0.1.0`); publicação manual pela web do GitHub ([docs/release.md](../release.md)) |
+| Release 0.1.0 | Gerada localmente em `dist/` a partir do commit que mostra o nome "Segundo Cérebro" no Finder e no Launchpad. A tag `v0.1.0` ainda aponta para `0196fb0`: mover para esse commit antes de publicar pela web do GitHub ([docs/release.md](../release.md)) |
 
 ### Para o mantenedor fechar a v0.1
 

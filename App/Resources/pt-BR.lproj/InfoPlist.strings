@@ -1,0 +1,3 @@
+/* Nome exibido no Finder, Launchpad, Spotlight e Dock. O pacote continua SegundoCerebro.app. */
+"CFBundleDisplayName" = "Segundo Cérebro";
+"CFBundleName" = "Segundo Cérebro";
