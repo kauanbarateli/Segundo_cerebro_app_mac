@@ -1,0 +1,83 @@
+name: SegundoCerebro
+
+options:
+  bundleIdPrefix: com.kauanbarateli
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+packages:
+  ShellKit:
+    path: ../Packages/ShellKit
+
+# A assinatura vem de Signing.xcconfig, que inclui Signing.local.xcconfig (fora do git) quando existe.
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # ADR-0002: sandbox e hardened runtime ligados desde o primeiro build.
+    ENABLE_APP_SANDBOX: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_DEBUG_DYLIB: NO
+  configs:
+    # Origem que o app carrega como documento principal (CONTEXT.md: Origem canônica).
+    Debug:
+      SC_WEB_ORIGIN: "http:/$()/localhost:3000"
+    Release:
+      SC_WEB_ORIGIN: "https:/$()/www.segundocerebroapp.com.br"
+
+targets:
+  SegundoCerebro:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/SegundoCerebro
+      # Ícone e outros recursos (ticket T03). A pasta pode ficar vazia até lá.
+      - path: Resources
+        optional: true
+        buildPhase: resources
+    dependencies:
+      - package: ShellKit
+    entitlements:
+      path: SegundoCerebro.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.downloads.read-write: true
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleName: Segundo Cérebro
+        CFBundleDisplayName: Segundo Cérebro
+        CFBundleExecutable: SegundoCerebro
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "27.0"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: "© 2026 Segundo Cérebro"
+        SCWebOrigin: $(SC_WEB_ORIGIN)
+        NSAppTransportSecurity:
+          # Só para a Origem de desenvolvimento (localhost). Produção é HTTPS com ATS padrão.
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kauanbarateli.segundocerebro
+        PRODUCT_NAME: SegundoCerebro
+        PRODUCT_MODULE_NAME: SegundoCerebro
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES

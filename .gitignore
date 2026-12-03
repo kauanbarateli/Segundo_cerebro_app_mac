@@ -1,0 +1,12 @@
+.DS_Store
+build/
+dist/
+App/SegundoCerebro.xcodeproj/
+App/Generated/
+App/Signing.local.xcconfig
+Packages/*/.build/
+Packages/*/.swiftpm/
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
