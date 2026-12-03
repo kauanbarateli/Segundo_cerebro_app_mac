@@ -35,7 +35,7 @@ O `make test-release` faz o mesmo numa pasta descartável e ainda adultera cópi
 3. Título: `Segundo Cérebro para Mac <versão>`.
 4. Cole o conteúdo de `dist/release-notes.md` na descrição.
 5. Anexe `dist/SegundoCerebro-<versão>-arm64.zip` e `dist/SHA256SUMS`.
-6. Deixe **Set as the latest release** marcado e sem **pre-release** (o aviso de atualização consulta a última Release).
+6. Deixe **Set as the latest release** marcado e sem **pre-release** (o aviso de atualização consulta a última Release; enquanto não houver nenhuma, a API responde 404 e o app trata como "sem atualização"). A tag precisa ser `v<versão>`.
 7. **Publish release**. Depois baixe o zip pela página e confira:
 
    ```bash
@@ -82,6 +82,6 @@ As duas versões tinham `cdhash` diferentes. No registro do sistema, o `secinitd
 
 **O que o teste não cobre:**
 
-- O download com quarentena e o fluxo **Abrir Mesmo Assim** de uma versão sobre a outra. Confira no checklist manual com a Release publicada.
+- O download com quarentena e o fluxo **Abrir Mesmo Assim** de uma versão sobre a outra. Confira no [checklist manual](checklist-aceite-manual.md) com a Release publicada.
 - A sessão real em produção (só dados sintéticos foram usados).
 - Versões futuras do macOS: rode `make test-continuity` de novo depois de atualizar o sistema.
