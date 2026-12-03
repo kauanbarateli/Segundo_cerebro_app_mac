@@ -22,8 +22,9 @@ enum MainMenu {
     private static func appMenu() -> NSMenu {
         let menu = NSMenu(title: appName)
         add(menu, "Sobre o \(appName)", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        add(menu, "Verificar atualizações…", #selector(AppDelegate.checkForUpdates(_:)))
         menu.addItem(.separator())
-        // Ponto de extensão (T04): a ação já está ligada; falta a janela.
+        // Ajustes nativos (T04): Aparência e Vidro.
         add(menu, "Ajustes…", #selector(AppDelegate.showSettings(_:)), ",")
         add(menu, "Configurações da conta…", #selector(AppDelegate.openAccountSettings(_:)), ",", [.command, .shift])
         menu.addItem(.separator())
