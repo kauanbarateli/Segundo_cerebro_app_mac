@@ -64,6 +64,8 @@ targets:
         CFBundleDisplayName: Segundo Cérebro
         CFBundleExecutable: SegundoCerebro
         CFBundleDevelopmentRegion: pt-BR
+        # Sem esta lista, os painéis e itens fornecidos pelo AppKit saem em inglês.
+        CFBundleLocalizations: [pt-BR]
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSMinimumSystemVersion: "27.0"
