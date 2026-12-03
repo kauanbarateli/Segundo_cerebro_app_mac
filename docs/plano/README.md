@@ -60,3 +60,18 @@ Ordem de entrega: T01/T02/T03 em paralelo → T04/T05 → validação integrada 
 - Modo Mac: barra integrada e Vidro com contrato presente; fallback para barra padrão sem contrato.
 - Checklist manual do mantenedor em produção ([T05](../tickets/T05-atualizacao-readme-checklist.md)): sessão após reabrir, logout, troca de conta, Captura vista no site, Calendário pelo navegador.
 - Release ad hoc com SHA-256 e README de instalação.
+
+## Estado em 03/12/2026
+
+| Item | Estado |
+| --- | --- |
+| T01–T05 | Integrados na `main` deste repo (`0196fb0`): 103 testes, builds Debug/Release e `make test-release` verdes |
+| T02 (site) | Integrado na `main` do repo web (`61a4f73d`), **sem deploy**; o deploy de produção é do mantenedor |
+| Validação integrada | App Debug real (sandbox) contra o site da `main` web em modo demo: contrato v1 lido, barra integrada e Vidro aplicados |
+| Release 0.1.0 | Gerada localmente em `dist/` a partir de `0196fb0` (tag `v0.1.0`); publicação manual pela web do GitHub ([docs/release.md](../release.md)) |
+
+### Para o mantenedor fechar a v0.1
+
+1. Deploy de produção do repo web a partir da `main` (`61a4f73d` ou posterior). Sem isso, o app usa barra padrão e fundo sólido.
+2. Publicar a Release `v0.1.0` com `dist/SegundoCerebro-0.1.0-arm64.zip` e `dist/SHA256SUMS`.
+3. Executar o [checklist manual](../checklist-aceite-manual.md) em produção com a Release baixada.
