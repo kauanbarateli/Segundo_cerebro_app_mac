@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mainWindowController = controller
         NSApp.activate()
         AppLog.lifecycle.info("App iniciado: \(AppLog.host(controller.origin.url), privacy: .public)")
+        updateChecker.checkOnLaunch()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -40,6 +41,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc func openAccountSettings(_ sender: Any?) {
         mainWindowController?.navigate(path: "/configuracoes")
+    }
+
+    // MARK: - Atualização
+
+    private lazy var updateChecker = UpdateChecker { [weak self] in self?.mainWindowController?.visibleWindow() }
+
+    @objc func checkForUpdates(_ sender: Any?) {
+        updateChecker.checkNow()
     }
 
     // MARK: - Arquivo e Ir

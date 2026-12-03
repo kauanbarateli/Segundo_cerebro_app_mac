@@ -9,6 +9,7 @@ enum AppLog {
     static let navigation = Logger(subsystem: subsystem, category: "navigation")
     static let download = Logger(subsystem: subsystem, category: "download")
     static let lifecycle = Logger(subsystem: subsystem, category: "lifecycle")
+    static let update = Logger(subsystem: subsystem, category: "update")
 
     /// Host da URL ou, quando ela não tem host (`blob:`, `mailto:`), só o esquema.
     static func host(_ url: URL?) -> String {
