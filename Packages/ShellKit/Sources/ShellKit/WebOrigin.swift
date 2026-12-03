@@ -33,12 +33,15 @@ public struct WebOrigin: Equatable, Sendable {
 
     public var isDevelopment: Bool { scheme == "http" }
 
-    public var url: URL {
+    public var url: URL { url(path: "/") }
+
+    /// URL de uma rota desta origem. `path` começa com `/` e não leva query.
+    public func url(path: String) -> URL {
         var components = URLComponents()
         components.scheme = scheme
         components.host = host
         components.port = port
-        components.path = "/"
+        components.path = path.hasPrefix("/") ? path : "/" + path
         return components.url!
     }
 
